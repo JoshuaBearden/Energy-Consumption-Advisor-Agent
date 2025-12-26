@@ -2,8 +2,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional, Set
 
-
-# Core data models
 @dataclass
 class Appliance:
     name: str
@@ -168,7 +166,7 @@ class HouseholdEnvironment:
             self.hourly_usage.append(kwh_this_hour)
             self.hourly_costs.append(cost_this_hour)
 
-        # Deadline violations: any appliance not finished by the end of the day
+        # Deadline violations
         for a in self.appliances:
             if remaining_hours[a.name] > 0:
                 deadline_violations += 1

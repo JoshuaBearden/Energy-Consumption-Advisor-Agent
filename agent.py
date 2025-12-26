@@ -23,7 +23,6 @@ class EnergyAdvisorAgent:
         self.outside_temps = outside_temps
         self.logs: List[DecisionLog] = []
 
-    # Compute baseline and greedy schedules, simulate both, return metrics and schedules.
     def plan_day(self) -> Dict[str, Any]:
         self.logs = []
 
@@ -53,7 +52,6 @@ class EnergyAdvisorAgent:
             "explanations": explanations,
         }
     
-    # Convert DecisionLog entries into human-readable explanation strings.
     def _render_explanations(self) -> List[str]:
         sentences: List[str] = []
         for log in self.logs:
@@ -84,7 +82,6 @@ class EnergyAdvisorAgent:
 
         return sentences
 
-    # Runs each appliance as early as possible in the order given.
     def _baseline_policy(self) -> Tuple[Dict[int, List[str]], List[float]]:
         schedule: Dict[int, List[str]] = {h: [] for h in range(24)}
         current_hour = 0
@@ -163,7 +160,7 @@ class EnergyAdvisorAgent:
             if not candidate_starts:
                 continue
 
-            # Compute the cheapest start for comparison
+            # Compute cheapest start for comparison
             cheapest_start = candidate_starts[0]
             cheapest_cost = float("inf")
             for start in candidate_starts:
@@ -181,7 +178,6 @@ class EnergyAdvisorAgent:
             for start in candidate_starts:
                 end = start + duration
 
-                # Gentle simultaneous-load constraint
                 violates_load = False
                 for h in range(start, end):
                     if max_kw_cap > 0.0 and hourly_appliance_kw[h] + a.power_kw > max_kw_cap:
@@ -193,7 +189,6 @@ class EnergyAdvisorAgent:
                 if violates_load:
                     continue
 
-                # Soft per-hour budget cap
                 violates_budget = False
                 if per_hour_cap > 0.0:
                     for h in range(start, end):
@@ -275,7 +270,6 @@ class EnergyAdvisorAgent:
                 )
             )
 
-        # HVAC: relax slightly during expensive hours
         hvac_setpoints: List[float] = []
         base = self.env.hvac.base_setpoint
         min_t = self.env.hvac.min_temp
